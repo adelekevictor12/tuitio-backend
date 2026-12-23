@@ -347,9 +347,8 @@ func (ix *Indexer) recordActivity(ctx context.Context, events []rpc.Event) {
 			continue
 		}
 		// GrantCreated arrives without a timestamp; use the attested-free
-		// fields as-is. The activity row keeps the raw payload and raw XDR.
-		rawXDR, _ := json.Marshal(map[string]any{"topic": ev.Topic, "value": ev.Value})
-		if err := ix.store.RecordActivity(ctx, int64(ev.Ledger), ev.TxHash, ev.ContractID, name, decoded, rawXDR); err != nil {
+		// fields as-is. The activity row keeps the raw payload.
+		if err := ix.store.RecordActivity(ctx, int64(ev.Ledger), ev.TxHash, ev.ContractID, name, decoded, ev.Value); err != nil {
 			slog.Default().ErrorContext(ctx, "indexer record activity", "ledger", ev.Ledger, "error", err)
 			return
 		}
